@@ -4,6 +4,8 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 cache/
+.render-cache/
+render-cache/
 runs/
 outputs/
 .env
@@ -21,5 +23,6 @@ outputs/
 *.edl.json
 *.serves.json
 *.review.html
+reviewed-edl*.json
 .DS_Store
 Thumbs.db
