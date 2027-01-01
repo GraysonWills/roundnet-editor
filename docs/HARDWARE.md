@@ -18,7 +18,7 @@ The editor selects **CUDA** if PyTorch can use it and **CPU** otherwise. A CUDA-
 
 ### NVIDIA DGX Spark · Linux ARM64
 
-One complete run used an NVIDIA GB10 with 121 GiB of unified memory visible to Linux, Python 3.12, PyTorch 2.13.0+cu130, torchvision 0.28.0+cu130 and FFmpeg 6.1.1. This was a test system. The editor does not require a DGX.
+One complete run used an NVIDIA GB10 with 121 GiB of unified memory visible to Linux, Python 3.12, PyTorch 2.13.0+cu130, torchvision 0.28.0+cu130, OpenCV 4.13.0 and FFmpeg 6.1.1. This was a test system. The editor does not require a DGX.
 
 | Measurement | Observed on the Poznań recording |
 | --- | --- |
@@ -33,9 +33,22 @@ GNU time reported a maximum resident set size of about 2.61 GiB. PyTorch recorde
 
 A separate export using `python -m roundnet.render` with the saved preview EDL produced the same 498.6-second stream durations and left another 158 MiB of segment cache. Allow space for these segments if you make corrections.
 
-### Windows CPU
+### Windows 11 · CPU only
 
-Use the CPU setup below to test a short sample on your computer. CPU inference can take substantially longer than the recording itself.
+A second test used an AMD Ryzen 5 5500 with 32 GiB of RAM, Windows 11, Python 3.12, PyTorch 2.16.0+cpu and torchvision 0.29.2+cpu. The editor used its default two PyTorch CPU threads. The sample was the first 30.03 seconds of the same 640 × 360 game.
+
+| Measurement | Observed on the CPU sample |
+| --- | --- |
+| First pose and motion pass | 93.84 s |
+| Higher-resolution pass | 384.04 s |
+| Time spent on those two passes alone | **7 min 58 s** |
+| Python process working set during the second pass | About 2.8 GiB at one observation, excluding FFmpeg |
+
+The first Windows install picked up OpenCV 5.1, which failed in the next step when locating the ball. The two completed passes were cached. With OpenCV 4.14.0 installed, the editor reused them and completed the preview. It found too few contacts in this short sample and kept the entire recording, as expected for a fallback. A separate test of the manual export command with two chosen intervals produced a 13-second MP4 with matching audio and video durations.
+
+The times above cover feature extraction only. They do not measure a complete CPU export.
+
+Try a short sample before committing to a full match on CPU. Even for a short clip, processing can take much longer than playback.
 
 ## Installation checks
 
@@ -71,11 +84,14 @@ python -m pip install torch torchvision --index-url https://download.pytorch.org
 5. Install the remaining dependencies and confirm the selected device.
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt "opencv-python>=4.8,<5"
 python -m pip check
+python -c "import cv2; print(cv2.__version__)"
 python -c "import torch, torchvision; print(torch.__version__, torchvision.__version__); print('CUDA available', torch.cuda.is_available())"
 python condense.py --check
 ```
+
+**Check that OpenCV prints a 4.x version.** The frozen requirements allow an indirect installation of OpenCV 5.1, which changes the shape of the coordinates returned by `cv2.findNonZero`. The [ball tracker](../editor/scripts/cache_serve_ball.py) expects the 4.x format. A model load check alone cannot catch this. The extra constraint above applies to both CUDA and CPU environments.
 
 The [requirements file](../editor/requirements.txt) specifies PyTorch 2.4 or newer, torchvision 0.19 or newer, NumPy 1.26 or newer, SciPy 1.12 or newer and Ultralytics 8.4.60. Use a matching pair of PyTorch packages. If you expected GPU acceleration but see `False`, check the active environment, driver and PyTorch build.
 
