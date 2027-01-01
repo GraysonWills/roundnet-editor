@@ -4,7 +4,7 @@ Turn a continuous roundnet recording into **one condensed game and a folder of i
 
 **Editor v17g.1 · Experimental v17g model** [Download the editor and weights (62.8 MiB)](https://github.com/GraysonWills/roundnet-editor/releases/download/v17g.1/Roundnet-v17g.1.zip) · [Release notes](https://github.com/GraysonWills/roundnet-editor/releases/tag/v17g.1) · [AGPL-3.0](LICENSE)
 
-[Hardware and benchmarks](docs/HARDWARE.md) · [Review and export guide](docs/USAGE.md) · [Model and test results](MODEL_CARD.md)
+[Quick start](#quick-start) · [Export options](#export-options) · [Review and correct cuts](docs/USAGE.md#review-before-rendering) · [Hardware and benchmarks](docs/HARDWARE.md) · [Model and test results](MODEL_CARD.md)
 
 ## What it does
 
@@ -96,17 +96,22 @@ Exports/Game 1/
 └── condensed.serves.json
 ```
 
-Watch **condensed.mp4** for the whole game or open **clips/** for individual plays. Each clip follows one retained interval, which may include retries or several exchanges. The index lists original times in seconds. The HTML page lets you inspect the cuts. The JSON files record the final intervals and detector diagnostics.
+Watch **condensed.mp4** for the whole edit or open **clips/** for individual videos. Each clip follows one retained interval, which may include retries or several exchanges. Use [the CSV index](docs/USAGE.md#find-a-clip-in-the-original-game) to find a clip in the original recording.
 
-Add `--export video` to skip the separate clips or `--export clips` to skip the combined movie. Both formats are enabled by default, including when you pass a movie name such as `short.mp4` instead of a folder. In that case, clips go in `short.clips/`. [See all export options](docs/USAGE.md#choose-what-to-export).
+## Export options
 
-To check every interval before spending time on export, use a fresh name and the preview option.
+Run one command from the folder containing `condense.py`. Replace the quoted paths with your recording and [chosen destination](docs/USAGE.md#choose-a-destination-folder). Use a fresh folder for each new edit to avoid filename collisions.
 
-```sh
-python condense.py "match.mp4" "preview.mp4" --review-only
-```
+| What you want | Command |
+| --- | --- |
+| Combined movie and clips (default) | `python condense.py "match.mp4" --output-dir "Exports/Game 1"` |
+| Combined movie only | `python condense.py "match.mp4" --output-dir "Exports/Game 1" --export video` |
+| Separate clips and CSV only | `python condense.py "match.mp4" --output-dir "Exports/Game 1" --export clips` |
+| Review cuts before rendering | `python condense.py "match.mp4" --output-dir "Preview" --review-only` |
 
-Open **preview.review.html**, make any corrections and choose **Save corrected EDL**. [Follow the review guide](docs/USAGE.md#review-before-rendering) to export your corrected MP4 without running detection again.
+Every mode also saves the review page, edit decision list (EDL) and detector report. Open `condensed.review.html` to [adjust the cuts and export the corrected edit](docs/USAGE.md#review-before-rendering).
+
+**Already have a movie and its EDL?** [Export just the missing clips](docs/USAGE.md#add-clips-to-an-existing-edit) without running detection again. If you use a movie name such as `short.mp4` instead of `--output-dir`, v17g.1 creates `short.clips/` beside it by default.
 
 ## How well does it work?
 
@@ -118,4 +123,4 @@ Across eight calibration games, v17g turned **2 h 59 min 58 s** of footage into 
 
 This repository contains the inference code and trained weights. The original recordings, training datasets and full experiment history are excluded. Run `python verify.py` from the repository root to verify the packaged files. See [integrity checks](docs/HARDWARE.md#verify-a-download) for the ZIP.
 
-Roundnet Editor v17g is released under [GNU AGPL-3.0](LICENSE). It includes the Ultralytics YOLO26m pose model. See [third-party components and attribution](THIRD_PARTY.md).
+Roundnet Editor is released under [GNU AGPL-3.0](LICENSE). It includes the Ultralytics YOLO26m pose model. See [third-party components and attribution](THIRD_PARTY.md).

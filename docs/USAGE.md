@@ -2,6 +2,8 @@
 
 [Start and install](../README.md) · [Hardware and setup](HARDWARE.md) · [How the model works](../MODEL_CARD.md)
 
+These commands use [Roundnet Editor v17g.1](https://github.com/GraysonWills/roundnet-editor/releases/tag/v17g.1). If you have the original v17g release, install v17g.1 in a separate folder. You can [reuse existing edit lists](#add-clips-to-an-existing-edit).
+
 Use one continuous game from a single court. For the first run, try a local H.264 MP4 with clear court audio, a stable camera and the net and players in view. Split a long tournament broadcast into games first. The editor reads the first video stream and uses audio when available. A missing or silent track can leave much more waiting in the cut.
 
 Run the commands below in the folder containing `condense.py` with the Python environment active. Replace `match.mp4` with the path to your recording. Quotes protect spaces in file names.
@@ -24,6 +26,37 @@ python condense.py "match.mp4" --output-dir "Exports/Game 1"
 | `condensed.serves.json` | Detector diagnostics. |
 
 **One interval can include a retry or several exchanges.** The number of clips can differ from the number of points. If the editor keeps a whole game as a precaution, the clips folder contains one full-length clip.
+
+## Choose a destination folder
+
+A relative path such as `Exports/Game 1` starts in the terminal’s current folder. To save the files elsewhere, use a full path. Keep the quotes around paths with spaces.
+
+**Windows PowerShell or Command Prompt**
+
+```powershell
+python condense.py "C:\Videos\Game 1.mp4" --output-dir "D:\Roundnet\Game 1"
+```
+
+**Linux with Bash**
+
+```bash
+python condense.py "$HOME/Videos/Game 1.mp4" --output-dir "$HOME/Exports/Game 1"
+```
+
+The editor leaves unrelated files alone and refuses to overwrite a requested movie, companion file or clips folder. **Let the editor create `clips/` itself.** Even an empty `clips/` folder blocks a clip export. For a second game, use a different destination such as `Exports/Game 2`. The `--cache` flag controls reusable analysis files separately from your exports.
+
+## Find a clip in the original game
+
+Open `clips/index.csv` in a spreadsheet. Here are the first three clips from the Poznań export.
+
+```csv
+clip,start_seconds,end_seconds,duration_seconds
+clip-001.mp4,0.0,1.5,1.5
+clip-002.mp4,54.2,57.1,2.9
+clip-003.mp4,93.9,101.0,7.1
+```
+
+To find `clip-003.mp4`, jump to **1:33.9** in the original game. The clip ends at **1:41.0** and runs for 7.1 seconds. The condensed movie skips earlier gaps, so its playback clock differs from the original.
 
 ## Choose what to export
 
@@ -52,7 +85,23 @@ python condense.py "match.mp4" --output-dir "Exports/Game 2" --export video
 python -m roundnet.render "match.mp4" "Exports/Game 2/condensed.edl.json" --output-dir "Exports/Game 2" --export clips
 ```
 
-The second command leaves `condensed.mp4` untouched. To match a manually corrected movie, use the corrected EDL instead. The destination can contain unrelated files, but the requested output files and clips folder must be new.
+The second command leaves `condensed.mp4` untouched. To match a manually corrected movie, use the corrected EDL instead.
+
+For a movie named `short.mp4` from the original v17g release, use its `short.edl.json` file and the **original uncut game**. This creates `Exports/Game 1/clips/` and its CSV index.
+
+```sh
+python -m roundnet.render "match.mp4" "short.edl.json" --output-dir "Exports/Game 1" --export clips
+```
+
+### Add a movie to a clips-only export
+
+Use the **original recording** and the EDL saved by the clips-only run. The following command creates `Exports/Game 1/condensed.mp4` and leaves the clips alone.
+
+```sh
+python -m roundnet.render "match.mp4" "Exports/Game 1/condensed.edl.json" --output-dir "Exports/Game 1" --export video
+```
+
+If you lost the EDL, run `condense.py` on the original recording in a fresh output folder to make a new edit.
 
 ## Review before rendering
 
