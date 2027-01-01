@@ -23,6 +23,9 @@ outputs/
 *.edl.json
 *.serves.json
 *.review.html
+clips/index.csv
+*.clips/index.csv
+.roundnet-*/
 reviewed-edl*.json
 .DS_Store
 Thumbs.db

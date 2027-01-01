@@ -1,54 +1,50 @@
-# Roundnet editor v17g
+# Roundnet Editor v17g.1
 
-Additional reaction safeguards were calibrated with synthetic timing shifts.
+One command produces a condensed game and individual MP4 clips in a folder you choose. This update uses the same experimental v17g model and weights as the original release.
 
-Experimental recovery fit following the failed v17x test. All eight games informed calibration. No independent test remains. The extra reaction rules may cancel a trim or retain up to 3.6 seconds beyond v16s. Inspect every game before use.
+[Full guide](https://github.com/GraysonWills/roundnet-editor/blob/main/docs/USAGE.md) · [Hardware](https://github.com/GraysonWills/roundnet-editor/blob/main/docs/HARDWARE.md) · [Model card](https://github.com/GraysonWills/roundnet-editor/blob/main/MODEL_CARD.md)
 
-This experimental editor first runs the frozen v16s baseline. It can
-shorten quiet tails and restore extra time for long rallies or chases.
-All clip starts are preserved. Silent and weak-signal recovery paths can
-only gain time. The tail_edit field lists affected clips numbered from
-zero. Positive ticks remove time and negative ticks add it. A tick is
-0.1 seconds. Inspect the transitions before publishing any match.
+## Setup
 
-The extra response layer can cancel cuts or retain late reactions.
-When the final cut would strand at most six seconds, it keeps the
-remaining source through the end. The tail_edit.closure record lists
-those extra seconds separately because the source can end between ticks.
+Keep the extracted folder intact. Use Python 3.11 or 3.12 in a virtual environment. Install a compatible [PyTorch and torchvision pair](https://pytorch.org/get-started/locally/) for your hardware. A CUDA GPU is recommended for full games. CPU mode can be slow. Put FFmpeg with libx264 and AAC, and ffprobe, on PATH. Use a writable output drive that supports hard links.
 
-This experimental editor takes an uncut match with court sound. Keep the
-extracted folder intact. No internet connection is required after setup.
+Run these commands in the folder containing `condense.py`.
 
-Use Python 3.11 or 3.12. Install PyTorch and torchvision for your hardware.
-Put FFmpeg with libx264 and AAC, and ffprobe, on PATH. A CUDA GPU is recommended.
+```sh
+python -m pip install -r requirements.txt
+python condense.py --check
+python condense.py "match.mp4" --output-dir "Exports/Game 1"
+```
 
-Run the following commands in the extracted folder.
+## What you get
 
-    python -m pip install -r requirements.txt
-    python condense.py --check
-    python condense.py match.mp4 condensed.mp4
+- `condensed.mp4` contains the full edit with source audio when available.
+- `clips/clip-001.mp4`, `clips/clip-002.mp4` and subsequent clips are numbered in recording order. Each contains one retained interval. An interval can include retries or several exchanges.
+- `clips/index.csv` lists the clip names, original start and end times and durations in seconds.
+- `condensed.review.html`, `condensed.edl.json` and `condensed.serves.json` contain the review page, final intervals and detector diagnostics.
 
-Choose a new MP4 name. The editor saves the movie, edit decisions on the
-source clock (.edl.json), the parent detector report (.serves.json) and a
-local .review.html page. The detector report is diagnostic. The EDL is
-the final list of retained intervals. Keep the input in place for review.
-Add --review-only to skip the movie, or --cache PATH to reuse evidence.
+Supply a fresh output directory or choose unused names. You can also give a movie name such as `"Final.mp4"` in place of `--output-dir "Exports/Game 1"`. This puts the separate clips in `Final.clips/` beside the movie.
 
-The editor first runs v14, preserving its sound, pacing and splice checks.
-For weak combined signals only, a second screen requires agreement
-between separate visual and retry scores before it may trim the input.
-On eligible matches it evaluates additional learned temporal weights at 10 Hz.
-A suspected delivery may restore missing footage. Only supported boundaries
-can move inward. The posture checks protect recent falls. There are no
-match-specific instructions, review files or target durations in this package.
+Use `--export video` for just the combined MP4 or `--export clips` for separate clips and the index. Both modes include review files. Use `--cache PATH` to store analysis files elsewhere.
 
-If the audio is missing or silent, the editor keeps every existing
-visual fallback interval and can add suspected play. Some weak
-recordings may be left entirely intact.
+## Review and correct
 
-Inspect important plays before publishing. A spectator can trigger a false
-positive. Quiet play, picture freezes, overlays, off-camera action and an
-unexpected switch of court can hide a delivery or ending. Complete coverage
-on other games cannot guarantee coverage on a new recording.
+To inspect the edit before rendering, run
 
-See weights/Ultralytics-LICENSE.txt for the pose encoder license.
+```sh
+python condense.py "match.mp4" --output-dir "Preview" --review-only
+```
+
+Open `Preview/condensed.review.html` in a browser. Keep the original video available. Check each serve, retry, rally ending and reaction. Adjust the intervals, enter a reviewer name and choose **Save corrected EDL**. To export the corrected movie and clips, use the path to the downloaded file.
+
+```sh
+python -m roundnet.render "match.mp4" "reviewed-edl.json" --output-dir "Exports/Corrected"
+```
+
+This command also accepts a previous automatic EDL and the same `--export` options. It uses the saved cuts without running detection again. Keep review pages, caches and reviewer names private.
+
+## Limitations and license
+
+Use one uncut game with a steady view of one court. Quiet sound, nearby courts and off-camera chases can hide action. A weak recording can produce a full-length movie and a single full-length clip. All eight games in the published evaluation contributed to calibration. Check any new game before sharing it.
+
+Roundnet Editor is distributed under GNU AGPL-3.0. The included Ultralytics YOLO26m pose model uses the same license. See [license text](weights/Ultralytics-LICENSE.txt) and [third-party notices](https://github.com/GraysonWills/roundnet-editor/blob/main/THIRD_PARTY.md).

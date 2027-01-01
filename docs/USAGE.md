@@ -1,4 +1,4 @@
-# From an uncut game to a reviewed MP4
+# Export a condensed game and individual clips
 
 [Start and install](../README.md) · [Hardware and setup](HARDWARE.md) · [How the model works](../MODEL_CARD.md)
 
@@ -8,45 +8,76 @@ Run the commands below in the folder containing `condense.py` with the Python en
 
 ## Make an automatic edit
 
+Choose a destination with `--output-dir`. By default, the editor saves **both the condensed game and a folder of individual MP4 clips**. It creates the destination if needed and leaves your original recording intact.
+
 ```sh
-python condense.py "match.mp4" "short.mp4"
+python condense.py "match.mp4" --output-dir "Exports/Game 1"
 ```
 
-The recording stays intact. The editor verifies its files, extracts signals from the game, chooses intervals and renders the movie. The first run on a new source can take a while. The terminal reports how many seconds and clips were kept. The line comparing the result to v16s describes just the adjustments at the ends of clips.
-
-| File | What to do with it |
+| Inside `Exports/Game 1/` | What it contains |
 | --- | --- |
-| `short.mp4` | Watch the condensed game. The output keeps the source sound when available. |
-| `short.review.html` | Open locally in a browser to inspect cuts against the original and correct them. |
-| `short.edl.json` | Read or render the automatic edit decision list (EDL). The `kept` intervals use seconds on the original recording. |
-| `short.serves.json` | Inspect detector diagnostics. The EDL contains the final cuts. |
+| `condensed.mp4` | The entire edit in one movie, with the original sound when available. |
+| `clips/clip-001.mp4`, `clips/clip-002.mp4`, … | One playable MP4 for each retained interval, numbered in source order. |
+| `clips/index.csv` | Each clip’s filename (`clip`), `start_seconds`, `end_seconds` and `duration_seconds`. Times refer to the original recording. |
+| `condensed.review.html` | A local page for inspecting and correcting the proposed cuts. |
+| `condensed.edl.json` | The automatic edit decision list (EDL). Its `kept` intervals determine the cuts. |
+| `condensed.serves.json` | Detector diagnostics. |
 
-**Use a new output name each time.** A previously generated MP4 or any of its three companion files will stop another run with that name. This applies even after a preview or a failed render.
+**One interval can include a retry or several exchanges.** The number of clips can differ from the number of points. If the editor keeps a whole game as a precaution, the clips folder contains one full-length clip.
+
+## Choose what to export
+
+Both `condense.py` and `python -m roundnet.render` accept the same export options.
+
+| Option | Video output |
+| --- | --- |
+| `--export both` (default) | Combined movie, individual clips and CSV index |
+| `--export video` | Combined movie only |
+| `--export clips` | Individual clips and CSV index only |
+
+`condense.py` also writes the review page, EDL and diagnostics in every export mode. Choose one destination format per command. To name the movie yourself, pass an MP4 path and omit `--output-dir`.
+
+```sh
+python condense.py "match.mp4" "Exports/Final.mp4"
+```
+
+This creates `Exports/Final.mp4`, `Exports/Final.clips/` and three companion files that share the `Final` base name. Add `--export video` if you only want the combined movie and companion files.
+
+### Add clips to an existing edit
+
+If you exported just the movie, you can add clips later without running detection again. For example, these commands use the same folder and the same automatic edit.
+
+```sh
+python condense.py "match.mp4" --output-dir "Exports/Game 2" --export video
+python -m roundnet.render "match.mp4" "Exports/Game 2/condensed.edl.json" --output-dir "Exports/Game 2" --export clips
+```
+
+The second command leaves `condensed.mp4` untouched. To match a manually corrected movie, use the corrected EDL instead. The destination can contain unrelated files, but the requested output files and clips folder must be new.
 
 ## Review before rendering
 
-Use this path to skip the initial movie export. A fresh MP4 name is still required. The generated files use the same base name.
+Use `--review-only` with `condense.py` to write just the review page, EDL and diagnostics. Omit `--export` for this step.
 
 ```sh
-python condense.py "match.mp4" "preview.mp4" --review-only
+python condense.py "match.mp4" --output-dir "Preview" --review-only
 ```
 
-1. Open `preview.review.html` in a browser on the same computer. If the preview is blank, use **Original recording** to select `match.mp4`.
+1. Open `Preview/condensed.review.html` in a browser on the same computer. If the preview is blank, use **Original recording** to select `match.mp4`.
 2. Use **Play interval** to check each start and end. Scrub the original across the gaps, too. Look for missed retries, dives, the last touch and the players’ reaction to a call.
 3. Change **Start** or **End** in source seconds. For example, if the cut ends at 84.2 and the reaction ends at 85.0, try 85.4 and replay the interval. Avoid overlapping the next interval.
 4. To recover a whole missed point, seek to its start, choose **Add interval at playhead** and set its end. **Remove interval** drops an unwanted section. Keep at least one valid interval.
 5. Enter a **Reviewer** name and click **Save corrected EDL**. The browser downloads `reviewed-edl.json`. Saving the file leaves the original proposal and any existing MP4 untouched.
 
-Move the downloaded JSON into the working folder or use its full path. Render the corrected version with the exact original video and a new movie name.
+Move the downloaded JSON into the working folder or use its full path. Export the corrected movie and clips from the original recording.
 
 ```sh
-python -m roundnet.render "match.mp4" "reviewed-edl.json" "corrected.mp4"
+python -m roundnet.render "match.mp4" "reviewed-edl.json" --output-dir "Exports/Corrected"
 ```
 
 If the proposed edit already looks good, render it directly instead.
 
 ```sh
-python -m roundnet.render "match.mp4" "preview.edl.json" "approved.mp4"
+python -m roundnet.render "match.mp4" "Preview/condensed.edl.json" --output-dir "Exports/Approved"
 ```
 
 These commands use the saved intervals without running the detectors again. The renderer checks the original file’s SHA-256 fingerprint. A re-encoded copy will fail that check. Running `condense.py` again creates a new automatic proposal and ignores manual changes.
@@ -61,7 +92,7 @@ python condense.py "match.mp4" "second-cut.mp4" --cache "../game-cache"
 
 The default analysis cache is `cache/` beside `condense.py`. The standalone renderer uses `.render-cache/` beside the output by default. Use its `--work` flag to change that location. You can remove these caches after all related commands finish. Later runs may need to recompute features or encode segments again.
 
-**Keep working files private.** Caches can contain portions of the video. The review page embeds a local path to the original. A reviewed EDL includes the reviewer name. Inspect the final MP4 before sharing it.
+**Keep working files private.** Caches can contain portions of the video. The review page embeds a local path to the original. A reviewed EDL includes the reviewer name. Inspect the movie and clips before sharing them.
 
 ## Troubleshooting
 
@@ -70,7 +101,7 @@ The default analysis cache is `cache/` beside `condense.py`. The standalone rend
 | Missing `ffmpeg` or `ffprobe` | Run both version commands in the same terminal as Python. Reopen the terminal after changing PATH. |
 | `too many values to unpack` in `cache_serve_ball.py` | Run `python -m pip install "opencv-python>=4.8,<5"` in the same environment. Retry with the same cache so the completed pose passes can be reused. |
 | Checksum mismatch | Re-extract the official archive into a clean folder or use a clean checkout. Keep the packaged files and line endings intact. |
-| Output name already used | Pick a fresh base name for all four files. If an EDL already exists, you can render it directly as shown above. |
+| Output name or clips folder already used | Pick a fresh destination or MP4 name. If an EDL already exists, render only the missing outputs as shown above. |
 | Empty or broken browser preview | Choose the original file manually. Try a browser that supports its codec. Keep the exact source file for rendering. |
 | Full game kept or little time saved | Inspect the detected audio status, camera motion and interruptions. A full-source fallback is intentional when the evidence is weak. |
 | CUDA out of memory | Close other GPU workloads or use a CPU build of PyTorch in a separate environment. The CLI has no batch-size or device switch. |

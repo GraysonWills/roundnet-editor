@@ -1,6 +1,6 @@
 # License and third-party components
 
-Roundnet Editor v17g, including the project code and the project’s model weights, is released under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). The same terms apply to the v17g release archive. The editor is provided without warranty as described in the license.
+Roundnet Editor, including the project code and the project’s model weights, is released under the [GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0). The same terms apply to the v17g and v17g.1 release archives. The editor is provided without warranty as described in the license.
 
 ## Ultralytics pose model
 

@@ -10,11 +10,13 @@ The editor selects **CUDA** if PyTorch can use it and **CPU** otherwise. A CUDA-
 | --- | --- |
 | Processor and operating system | Use a 64-bit environment supported by your Python and PyTorch builds. FFmpeg decoding and video encoding use the CPU even during a CUDA run. |
 | Memory | Both available RAM and the length of the recording matter. There is no validated minimum RAM or VRAM figure. The measurements below give scale for individual runs. |
-| Disk | The release ZIP is 62.8 MiB, about 69 MiB extracted. Allow several additional GB for dependencies, plus space for your original, output, temporary files and caches. Long or high-resolution footage can require much more. |
+| Disk | The release ZIP is 62.8 MiB, about 69 MiB extracted. Allow several additional GB for dependencies, plus space for the recording, both sets of video outputs, temporary files and caches. Use `--export video` or `--export clips` to save only one format. |
 | Filesystem | Use a writable local disk that supports hard links for the output, such as NTFS or ext4. Use `--cache` to place analysis files on a different drive. |
 | Browser | To review intervals, use a browser capable of playing the original file. H.264 video and AAC audio in MP4 are a good starting point. |
 
 ## Measurements on real footage
+
+The original v17g benchmark below measured a combined movie only. Use `--export video` to request that workload in editor v17g.1. Exporting the individual clips adds processing time and disk usage.
 
 ### NVIDIA DGX Spark · Linux ARM64
 
@@ -32,6 +34,10 @@ One complete run used an NVIDIA GB10 with 121 GiB of unified memory visible to L
 GNU time reported a maximum resident set size of about 2.61 GiB. PyTorch recorded a peak of about 1.22 GiB of allocated GPU tensors during the higher-resolution pose pass. These measurements cover different scopes. They exclude some system and driver overhead and cannot establish a minimum GPU size. Time and memory vary with hardware, footage, cache state and other workloads.
 
 A separate export using `python -m roundnet.render` with the saved preview EDL produced the same 498.6-second stream durations and left another 158 MiB of segment cache. Allow space for these segments if you make corrections.
+
+### Exporting both formats with v17g.1
+
+With the existing analysis cache, v17g.1 took 2 min 14 s to export the same game in both formats on the DGX. The combined MP4 matched the original v17g movie byte for byte. The 63 individual clips took about 38 MiB of additional space. Each clip had audio and video durations matching its entry in `clips/index.csv`. This run reused previously extracted signals and is separate from the first-run timing above.
 
 ### Windows 11 · CPU only
 
@@ -84,33 +90,33 @@ python -m pip install torch torchvision --index-url https://download.pytorch.org
 5. Install the remaining dependencies and confirm the selected device.
 
 ```sh
-python -m pip install -r requirements.txt "opencv-python>=4.8,<5"
+python -m pip install -r requirements.txt
 python -m pip check
 python -c "import cv2; print(cv2.__version__)"
 python -c "import torch, torchvision; print(torch.__version__, torchvision.__version__); print('CUDA available', torch.cuda.is_available())"
 python condense.py --check
 ```
 
-**Check that OpenCV prints a 4.x version.** The frozen requirements allow an indirect installation of OpenCV 5.1, which changes the shape of the coordinates returned by `cv2.findNonZero`. The [ball tracker](../editor/scripts/cache_serve_ball.py) expects the 4.x format. A model load check alone cannot catch this. The extra constraint above applies to both CUDA and CPU environments.
+**Check that OpenCV prints a 4.x version.** OpenCV 5.1 changes the shape of the coordinates returned by `cv2.findNonZero`. The [ball tracker](../editor/scripts/cache_serve_ball.py) expects the 4.x format. Editor v17g.1 includes this constraint in the requirements and checks the installed major version before analysis. With the older v17g archive, add `"opencv-python>=4.8,<5"` to the requirements installation command.
 
 The [requirements file](../editor/requirements.txt) specifies PyTorch 2.4 or newer, torchvision 0.19 or newer, NumPy 1.26 or newer, SciPy 1.12 or newer and Ultralytics 8.4.60. Use a matching pair of PyTorch packages. If you expected GPU acceleration but see `False`, check the active environment, driver and PyTorch build.
 
-A successful check verifies 159 package files and loads the detector, editing models and pose encoder. This test does not decode your recording or export a movie. Follow it with a [short trial](USAGE.md#make-an-automatic-edit).
+A successful check verifies 160 package files and loads the detector, editing models and pose encoder. This test does not decode your recording or export a movie. Follow it with a [short trial](USAGE.md#make-an-automatic-edit).
 
 ## Verify a download
 
-The SHA-256 digest of the specific release asset **Roundnet-v17g.zip** is
+The SHA-256 digest of the specific release asset **Roundnet-v17g.1.zip** is
 
 ```text
-b89e2ad1efbf7921d1e3698af92391d553f5c18471b0318d358dd3dbc3b96251
+f146ac1aeeceb6ee7a8e9f45cb1e800664bb09674b79500c70c67350eccc5c27
 ```
 
-From the download folder, use `Get-FileHash .\Roundnet-v17g.zip -Algorithm SHA256` in PowerShell or `sha256sum Roundnet-v17g.zip` on Linux. The separate GitHub-generated source archives have different contents and checksums.
+From the download folder, use `Get-FileHash .\Roundnet-v17g.1.zip -Algorithm SHA256` in PowerShell or `sha256sum Roundnet-v17g.1.zip` on Linux. The separate GitHub-generated source archives have different contents and checksums.
 
 From the root of a Git checkout, this optional command verifies both the checkout and the downloaded release, including every ZIP member. Replace the example path with the location of your download.
 
 ```sh
-python verify.py "../Roundnet-v17g.zip"
+python verify.py "../Roundnet-v17g.1.zip"
 ```
 
 To verify only the checkout, use `python verify.py`. This script uses the Python standard library and works before installing PyTorch.

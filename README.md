@@ -1,8 +1,8 @@
 # Roundnet Editor
 
-Turn a continuous recording of a roundnet game into a shorter MP4. The editor looks for serves, retries, rallies and the reactions that follow a point. It cuts waiting time and gives you a local review page where you can restore a missed play or adjust a cut.
+Turn a continuous roundnet recording into **one condensed game and a folder of individual MP4 clips**. Choose where to save them. The editor looks for serves, retries, rallies and the reactions that follow a point. Use the local review page to restore a missed play or adjust a cut.
 
-**v17g · Experimental** [Download the editor and weights (62.8 MiB)](https://github.com/GraysonWills/roundnet-editor/releases/download/v17g/Roundnet-v17g.zip) · [Release notes](https://github.com/GraysonWills/roundnet-editor/releases/tag/v17g) · [AGPL-3.0](LICENSE)
+**Editor v17g.1 · Experimental v17g model** [Download the editor and weights (62.8 MiB)](https://github.com/GraysonWills/roundnet-editor/releases/download/v17g.1/Roundnet-v17g.1.zip) · [Release notes](https://github.com/GraysonWills/roundnet-editor/releases/tag/v17g.1) · [AGPL-3.0](LICENSE)
 
 [Hardware and benchmarks](docs/HARDWARE.md) · [Review and export guide](docs/USAGE.md) · [Model and test results](MODEL_CARD.md)
 
@@ -10,7 +10,7 @@ Turn a continuous recording of a roundnet game into a shorter MP4. The editor lo
 
 - Finds likely play using player movement, posture, ball motion and court sound. You supply the video. No point timestamps or score sheet are required.
 - Keeps context before serves and can extend a rally ending when a player is still chasing, diving or reacting.
-- Preserves the original file and writes a condensed movie, a browser-based review page and two JSON files.
+- Preserves the original recording and numbers the clips in source order. A CSV index lists the start and end of each clip on the original timeline.
 - Runs locally after setup with all 25 weight files included. No account, API key or cloud upload is needed to process a game.
 
 Start with **one uncut game, one court and a steady camera**. Clear court audio helps. A broadcast with multiple courts, replays or camera switches can confuse the editor. It can keep an entire game when uncertain. Always check the cut before publishing.
@@ -21,7 +21,7 @@ Start with **one uncut game, one court and a steady camera**. Clear court audio 
 | --- | --- |
 | Computer | A 64-bit system with a compatible PyTorch build. CPU mode is available. An NVIDIA GPU with CUDA is recommended for full matches. |
 | Python | Use Python 3.11 or 3.12 and a matching pair of PyTorch and torchvision packages. |
-| OpenCV | Install OpenCV 4.x using the command below. OpenCV 5.1 can pass the model check and then fail during ball tracking. |
+| OpenCV | The requirements file selects OpenCV 4.x. Version 5.1 changes the coordinate format used by the ball tracker. |
 | Video tools | [FFmpeg and ffprobe](https://ffmpeg.org/download.html) on your PATH. FFmpeg needs libx264 and AAC encoding. |
 | Storage | Local writable space for the recording, Python environment, cache, temporary files and output. The output folder needs hard-link support. |
 
@@ -31,7 +31,7 @@ See [hardware and setup](docs/HARDWARE.md) for tested machines, memory observati
 
 ### 1. Get the editor
 
-Extract [Roundnet-v17g.zip](https://github.com/GraysonWills/roundnet-editor/releases/download/v17g/Roundnet-v17g.zip) and open a terminal in the folder containing `condense.py`. Keep the extracted folder intact.
+Extract [Roundnet-v17g.1.zip](https://github.com/GraysonWills/roundnet-editor/releases/download/v17g.1/Roundnet-v17g.1.zip) and open a terminal in the folder containing `condense.py`. Keep the extracted folder intact.
 
 If you prefer Git, clone the repository and enter the **editor** subfolder.
 
@@ -66,25 +66,39 @@ For an **NVIDIA GPU**, use the [PyTorch installation selector](https://pytorch.o
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Then run these commands for either setup. **Include the OpenCV version constraint**, even if you are following the older instructions inside the ZIP.
+Then run these commands for either setup.
 
 ```sh
-python -m pip install -r requirements.txt "opencv-python>=4.8,<5"
-python -c "import cv2; print(cv2.__version__)"
+python -m pip install -r requirements.txt
 python condense.py --check
 ```
 
-Look for an OpenCV version starting with `4.`, `Verified 159 package files.` and a line saying the models loaded on `cuda` or `cpu`. This checks the installation without processing a video.
+Look for `Verified 160 package files.` and a line saying the models loaded on `cuda` or `cpu`. This checks the installation without processing a video.
 
 ### 4. Edit your first game
 
-Replace `match.mp4` with your original video path. Choose an unused output name.
+Replace `match.mp4` with your original recording and `Exports/Game 1` with the destination you want. The editor creates missing folders.
 
 ```sh
-python condense.py "match.mp4" "short.mp4"
+python condense.py "match.mp4" --output-dir "Exports/Game 1"
 ```
 
-Watch **short.mp4** and open **short.review.html** to check the cuts against your original game. **short.edl.json** lists the final intervals in source seconds. **short.serves.json** contains detector diagnostics.
+```text
+Exports/Game 1/
+├── condensed.mp4
+├── clips/
+│   ├── clip-001.mp4
+│   ├── clip-002.mp4
+│   ├── …
+│   └── index.csv
+├── condensed.review.html
+├── condensed.edl.json
+└── condensed.serves.json
+```
+
+Watch **condensed.mp4** for the whole game or open **clips/** for individual plays. Each clip follows one retained interval, which may include retries or several exchanges. The index lists original times in seconds. The HTML page lets you inspect the cuts. The JSON files record the final intervals and detector diagnostics.
+
+Add `--export video` to skip the separate clips or `--export clips` to skip the combined movie. Both formats are enabled by default, including when you pass a movie name such as `short.mp4` instead of a folder. In that case, clips go in `short.clips/`. [See all export options](docs/USAGE.md#choose-what-to-export).
 
 To check every interval before spending time on export, use a fresh name and the preview option.
 

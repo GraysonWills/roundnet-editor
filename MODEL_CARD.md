@@ -71,6 +71,9 @@ Spectators can trigger false detections. Quiet audio, nearby courts, camera cuts
 
 ## Package identity
 
-- Release ZIP SHA-256 `b89e2ad1efbf7921d1e3698af92391d553f5c18471b0318d358dd3dbc3b96251`
+Editor v17g.1 adds individual MP4 exports and a source-time index. It retains the v17g cut-selection logic, settings and all 25 weight files. The evaluation above applies to the automatic intervals, regardless of the chosen export format.
+
+- Editor v17g.1 ZIP SHA-256 `f146ac1aeeceb6ee7a8e9f45cb1e800664bb09674b79500c70c67350eccc5c27`
+- Original v17g ZIP SHA-256 `b89e2ad1efbf7921d1e3698af92391d553f5c18471b0318d358dd3dbc3b96251`
 - Frozen v16s comparison archive SHA-256 `cb36b245f6c9f33457280ed620a04cbdd3724e20e6e8dea0fe4f6f01672ecdb3`
 - [Manifest](editor/SHA256.json) · [Verification instructions](docs/HARDWARE.md#verify-a-download) · [License and attribution](THIRD_PARTY.md)

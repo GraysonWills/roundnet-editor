@@ -1,11 +1,14 @@
 """Run v14 first, then use a separate trained temporal readout on eligible matches."""
 
 from __future__ import annotations
+import json
 import time
 import numpy as np
 import torch
 from roundnet import serve_readout as edit, serve_temporal_edit as temporal
 from roundnet.intervals import edl_parts, read_json, sha256
+from roundnet.exports import ExportPlan
+from roundnet.render import render
 from roundnet.point_editor import span
 from scripts import condense_recovery as previous
 from scripts.cache_serve_readout import features
@@ -110,15 +113,18 @@ def parent_choose(extras, bundle, cache, row, ev, context):
 
 
 def condense(
-    source, output, study, parent, cache_root, ball_root, weights, review_only
+    source, output, study, parent, cache_root, ball_root, weights, review_only, *, plan=None
 ):
+    if plan is None:
+        plan = ExportPlan(output, video=not review_only, clips=None)
+    plan.check()
     edl = output.with_suffix(".edl.json")
     report = output.with_suffix(".serves.json")
     html = output.with_suffix(".review.html")
     if not source.is_file():
         raise FileNotFoundError(source)
     if output.suffix.lower() != ".mp4" or any(
-        p.exists() for p in (edl, report, html, output)
+        p.exists() or p.is_symlink() for p in (edl, report, html)
     ):
         raise ValueError("Choose a new MP4 and sidecar filenames")
     device = setup()
@@ -149,10 +155,17 @@ def condense(
     longer = -sum(t for t in ticks if t < 0) / 10
     longer += cut["tail_edit"].get("closure",{}).get("seconds",0)
     print(f"Compared with v16s, removed {shorter:.1f}s and reinstated {longer:.1f}s.")
-    previous.write(edl, cut)
-    previous.write(report, calls)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    for path, data in ((edl, cut), (report, calls)):
+        with path.open("x", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(data, indent=2, allow_nan=False) + "\n")
     previous.create_review(edl, html, source)
-    if not review_only:
-        previous.render(source, output, edl, cut, cache_root / "render-cache")
     print(edl, report, html, sep="\n")
+    if not review_only:
+        with plan.stage() as (movie, clips):
+            if movie:
+                previous.render(source, movie, edl, cut, cache_root / "render-cache")
+            if clips:
+                print(f"Exporting {len(kept)} individual clips...", flush=True)
+                render(source, edl, None, crf=19, clip_dir=clips)
     return cut

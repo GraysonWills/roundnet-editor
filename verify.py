@@ -1,4 +1,4 @@
-"""Verify the frozen v17g checkout and optional release ZIP with the standard library."""
+"""Verify the frozen v17g.1 checkout and optional release ZIP with the standard library."""
 
 import argparse
 import hashlib
@@ -7,8 +7,8 @@ from pathlib import Path
 from zipfile import ZipFile
 
 EDITOR = Path(__file__).resolve().parent / "editor"
-ARCHIVE_SHA256 = "b89e2ad1efbf7921d1e3698af92391d553f5c18471b0318d358dd3dbc3b96251"
-MANIFEST_SHA256 = "806e8614e63fdb38d1c5236756efee165fb9e8c707de8a229352433be9ea721c"
+ARCHIVE_SHA256 = "f146ac1aeeceb6ee7a8e9f45cb1e800664bb09674b79500c70c67350eccc5c27"
+MANIFEST_SHA256 = "ac3cebc1c1b26ab02cd7ad529b921261159b17d8e90495ded444b84549222554"
 
 
 def digest(path):
@@ -19,7 +19,7 @@ def digest(path):
 def verify(archive):
     manifest = EDITOR / "SHA256.json"
     if digest(manifest) != MANIFEST_SHA256:
-        raise ValueError("The v17g manifest changed.")
+        raise ValueError("The v17g.1 manifest changed.")
     expected = json.loads(manifest.read_text(encoding="utf-8"))
     for name, wanted in expected.items():
         file = (EDITOR / name).resolve()
@@ -29,7 +29,7 @@ def verify(archive):
             or digest(file) != wanted
         ):
             raise ValueError(f"File missing or changed: {name}")
-    print(f"Verified {len(expected)} v17g files in the checkout.")
+    print(f"Verified {len(expected)} v17g.1 files in the checkout.")
     if archive is not None:
         if digest(archive) != ARCHIVE_SHA256:
             raise ValueError("The release ZIP has a different SHA-256 digest.")
@@ -42,7 +42,7 @@ def verify(archive):
             for name, wanted in {**expected, "SHA256.json": MANIFEST_SHA256}.items():
                 if hashlib.sha256(package.read(name)).hexdigest() != wanted:
                     raise ValueError(f"Archive member differs: {name}")
-        print("Verified the v17g release archive and every member.")
+        print("Verified the v17g.1 release archive and every member.")
 
 
 if __name__ == "__main__":
