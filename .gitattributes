@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# The editor checks exact byte hashes of every archived member.
+editor/** -text
+*.pt binary
+*.zip binary

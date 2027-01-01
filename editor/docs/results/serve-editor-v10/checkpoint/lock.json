@@ -1,0 +1,60 @@
+{
+  "schema": "roundnet-serve-windows-v1",
+  "created": "2026-12-12T15:54:22.847291+00:00",
+  "files": {
+    "settings.json": "9220702c5d62e53889fe83748f2e6d609fd8f0f4fbd487ce4f5e1454272f6953",
+    "plain_audio.pt": "78f6b95d0d00ee73b10168f5f62696bf9653a4021d1a10e3f2314282f2718fd4",
+    "plain_visual.pt": "da0e31a5765504fddf9b1163ba62a1dffe444b9c872080d26fbd20069f4a24fa",
+    "plain_joint.pt": "f78adb8e81e066d6cab139e63c86cefac2c102bf5c3ea41b744f94e8853052eb",
+    "plain_editor.pt": "6e6c91014488e60af2e482693058cd05a0a6334ee51f310a0ed79a149aa92f18",
+    "flight_visual.pt": "7f135568a5326932d67cb66dbccf819c2754c373dc85ca42e82c04f31cbd8e46",
+    "flight_joint.pt": "70576822577d501938c1c8c32d4c26fb329ef8dba9899ed6e8a9e0337689e733",
+    "flight_editor.pt": "785527dba25e0062ed3347d6122f278e4aeb290754314b1adb3250d9bb80618e",
+    "silent_editor.pt": "c6846f6c3f794bd4c3f4d509e193748c22ada8ddf009be349754cd7b118d587a",
+    "far.pt": "2af784ab46a71efaad0edcae4bde870aef01ee9d5d8d9d1e4883fc3619224c23",
+    "near.pt": "901dbe56d675988f571052f4335f8492282065a96499a9af56aa1b33e995ee31",
+    "edges-28524.pt": "183acf70dabd7cdf9d7a6bde5b35cfadc823e07336a69de6d0062dbd986d342e",
+    "edges-28525.pt": "7b602a7097f4f490b6a9ac8b92b44190c5bbbfd690fe227a8039188f3037a6fb",
+    "edges-28526.pt": "478cfc3a8833c8627c854c364c6ac4e9258ae5fee3d6076ad67a7f0917e78d25"
+  },
+  "implementation": {
+    "serve_inference.py": "057259ef02e7bd99c7f5c0f9c867df6979f8b58a9d58d769662686fa4c43c4bc",
+    "serve_detector.py": "a670f461086b7e96628be536ace9e451bca48bfcc0b55df9cb0d38de8b693775",
+    "serve_horizon.py": "f05445b7f26018b2685e2cd6687d84d0eda6be97b9713f9d7cfd567b604f03f0",
+    "serve_windows.py": "5512e643b0d27244d968c1c1801cda51d7ab9634640fa4b4f900da0fc4f3b183",
+    "serve_context.py": "84c552edb2a43c07ba9da0194fef6275efb75586267715765d8fabbd1f66d98c",
+    "serve_evidence.py": "4eecf9cbb44298f0613473b951d45a8d47e1fe81a88c196f02947e3def0f3e18",
+    "serve_flight.py": "5d3ef7ee18e66059555aeef833a4611a13185956788340b614c6683882f08440",
+    "serve_retest.py": "eefbf2fa98f69e306e27980c4b6a939a9c3d58b29b9af4f71c51306730c7adaa",
+    "serve_decisions.py": "3668b06892a17787a274b7ec726119874e47c64a6402a81628d91f81a4823008"
+  },
+  "pose_sha256": "2fbf16367022256a226035695c5c389384c6706e8bb8ab8fcd0e7976f05443c4",
+  "fit": "b85b272944d358441d40d079cafd7f497e139a8e3d3f97b7eaef2cbe952fafc7",
+  "selection": "88033e4905fdce2ab9c0c47273cb27f31debdd4c0475f965f76ce20beb70b61a",
+  "protocol": "71657ad9a42dfe106856ab97aeb7b097ddb6c2d6b42e58180cd722c37bffbf4b",
+  "train": "d116915955b465c484c8368381b987b920a4c0c0a3f731abb30b656e53a2ac95",
+  "blind": "ae5b794a4c33a5f83f46e9242b579127469a5faab0a64c7cd25ea44b4ecc34ff",
+  "legacy": "1fa26bc2ec8f39f575800035f13e79f486190a2de9d38f330c129c5a39a62b55",
+  "modes": [
+    "protected",
+    "protected_half",
+    "protected_full",
+    "close",
+    "close_base",
+    "close_half",
+    "compact",
+    "style",
+    "buffer",
+    "vision",
+    "muted",
+    "delayed",
+    "no_ball",
+    "editor_only"
+  ],
+  "primary": "protected",
+  "strengths": [
+    0.0,
+    0.5,
+    1.0
+  ]
+}

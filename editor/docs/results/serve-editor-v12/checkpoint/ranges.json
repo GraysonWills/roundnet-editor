@@ -1,0 +1,122 @@
+{
+  "complete": {
+    "settings": {
+      "lead": "wide",
+      "action": "reset",
+      "quantile": 0.995,
+      "extra": 1.6,
+      "style": "brief",
+      "safety": "local",
+      "level": -1.8
+    },
+    "measured": [
+      {
+        "kept_ticks": 451559,
+        "intervals": 3998,
+        "missed_games": 0,
+        "lost_service": 0,
+        "lost_play": 0,
+        "lost_core": 0,
+        "mean_iou": 0.5961544711324522
+      },
+      {
+        "kept_ticks": 438272,
+        "intervals": 4163,
+        "missed_games": 0,
+        "lost_service": 0,
+        "lost_play": 0,
+        "lost_core": 0,
+        "mean_iou": 0.6104529978488508
+      },
+      {
+        "kept_ticks": 430926,
+        "intervals": 4196,
+        "missed_games": 0,
+        "lost_service": 0,
+        "lost_play": 0,
+        "lost_core": 0,
+        "mean_iou": 0.6184497367217926
+      }
+    ]
+  },
+  "close": {
+    "settings": {
+      "lead": "wide",
+      "action": "reset",
+      "quantile": 0.95,
+      "extra": 1.6,
+      "style": "brief",
+      "safety": "local",
+      "level": -1.8
+    },
+    "measured": [
+      {
+        "kept_ticks": 418086,
+        "intervals": 4054,
+        "missed_games": 7,
+        "lost_service": 0,
+        "lost_play": 30,
+        "lost_core": 12,
+        "mean_iou": 0.6402294247488307
+      },
+      {
+        "kept_ticks": 405539,
+        "intervals": 4269,
+        "missed_games": 7,
+        "lost_service": 0,
+        "lost_play": 35,
+        "lost_core": 14,
+        "mean_iou": 0.6546850276587692
+      },
+      {
+        "kept_ticks": 401250,
+        "intervals": 4284,
+        "missed_games": 7,
+        "lost_service": 0,
+        "lost_play": 41,
+        "lost_core": 18,
+        "mean_iou": 0.6591340896201933
+      }
+    ]
+  },
+  "style": {
+    "settings": {
+      "lead": "wide",
+      "action": "reset",
+      "quantile": 0.95,
+      "extra": 1.6,
+      "style": "brief",
+      "safety": "local",
+      "level": -1.8
+    },
+    "measured": [
+      {
+        "kept_ticks": 418086,
+        "intervals": 4054,
+        "missed_games": 7,
+        "lost_service": 0,
+        "lost_play": 30,
+        "lost_core": 12,
+        "mean_iou": 0.6402294247488307
+      },
+      {
+        "kept_ticks": 405539,
+        "intervals": 4269,
+        "missed_games": 7,
+        "lost_service": 0,
+        "lost_play": 35,
+        "lost_core": 14,
+        "mean_iou": 0.6546850276587692
+      },
+      {
+        "kept_ticks": 401250,
+        "intervals": 4284,
+        "missed_games": 7,
+        "lost_service": 0,
+        "lost_play": 41,
+        "lost_core": 18,
+        "mean_iou": 0.6591340896201933
+      }
+    ]
+  }
+}

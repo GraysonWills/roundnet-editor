@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roundnet cut review</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#121917;color:#eef3e9}
+body{max-width:64rem;margin:auto;padding:1rem 1.4rem 3rem}h1{font-size:clamp(1.8rem,5vw,3rem);margin:.5em 0}
+video{display:block;width:100%;max-height:50vh;background:#090d0b;margin:1rem 0}
+button,input{font:inherit;padding:.45rem .6rem;border:1px solid #75877b;background:#24352c;color:inherit;border-radius:.3rem}
+button{cursor:pointer}button:hover,button:focus-visible{background:#385040}input[type=number]{width:6rem}
+section{margin:1.2rem 0}.row,footer{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}
+#save{background:#bce893;color:#14240e;font-weight:650}output{display:block;color:#ccdeb7;min-height:1.4em}
+</style>
+<main>
+<h1>Review match cuts</h1>
+<label>Original recording <input id="file" type="file" accept="video/*"></label>
+<video id="video" controls preload="metadata"></video>
+<section><h2>Kept intervals</h2><p>Times are seconds into the original. Play an interval to check the serve and point ending.</p>
+<div id="intervals"></div><button id="add">Add interval at playhead</button></section>
+<footer><label>Reviewer <input id="name" autocomplete="name"></label><button id="save">Save corrected EDL</button></footer>
+<output id="status" aria-live="polite"></output>
+</main>
+<script id="session" type="application/json">{{SESSION}}</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const session = JSON.parse(get("session").textContent);
+const {edl} = session, video = get("video"), status = get("status");
+let playUntil = null, objectURL = null;
+if (session.sourceUrl) video.src = session.sourceUrl;
+get("file").onchange = () => {
+  if (!get("file").files.length) return;
+  if (objectURL) URL.revokeObjectURL(objectURL);
+  objectURL = URL.createObjectURL(get("file").files[0]);
+  video.src = objectURL;
+};
+video.ontimeupdate = () => {
+  if (playUntil !== null && video.currentTime >= playUntil) {video.pause(); playUntil = null;}
+};
+function button(text, action) {
+  const element = document.createElement("button");
+  element.textContent = text; element.onclick = action; return element;
+}
+function addRow(start, end) {
+  const row = document.createElement("div"); row.className = "row";
+  function field(title, value) {
+    const label = document.createElement("label"), input = document.createElement("input");
+    label.textContent = title + " "; input.type = "number"; input.step = "any"; input.min = 0;
+    input.max = edl.duration; input.value = value; label.append(input); row.append(label); return input;
+  }
+  const a = field("Start", start), b = field("End", end);
+  row.append(button("Play interval", async () => {
+    if (!video.readyState) {status.textContent = "Choose the original recording to preview."; return;}
+    video.currentTime = a.valueAsNumber; playUntil = b.valueAsNumber;
+    try {await video.play();} catch (e) {status.textContent = e.message;}
+  }), button("Remove interval", () => row.remove()));
+  get("intervals").append(row);
+}
+edl.kept.forEach(x => addRow(x.start, x.end));
+get("add").onclick = () => addRow(video.currentTime, Math.min(edl.duration,video.currentTime + 1));
+get("save").onclick = () => {
+  try {
+    const reviewer = get("name").value.trim();
+    if (!reviewer) throw Error("Enter the reviewer's name.");
+    const kept = Array.from(document.querySelectorAll(".row"), row => {
+      const [a,b] = row.querySelectorAll("input"); return {start:a.valueAsNumber,end:b.valueAsNumber};
+    }).sort((a,b) => a.start-b.start);
+    if (!kept.length) throw Error("Keep at least one interval.");
+    let cursor = 0; const removed = [];
+    for (const {start,end} of kept) {
+      if (!(cursor <= start && start < end && end <= edl.duration)) throw Error("Check for empty, overlapping or out-of-bounds intervals.");
+      if (start > cursor) removed.push({start:cursor,end:start});
+      cursor = end;
+    }
+    if (cursor < edl.duration) removed.push({start:cursor,end:edl.duration});
+    const corrected = {schema_version:1,source_sha256:edl.source_sha256,duration:edl.duration,
+      review:{reviewer,reviewed_at:new Date().toISOString(),proposal_sha256:session.proposalHash},kept,removed};
+    const url = URL.createObjectURL(new Blob([JSON.stringify(corrected,null,2)],{type:"application/json"}));
+    const link = document.createElement("a"); link.href = url; link.download = "reviewed-edl.json"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+    status.textContent = "Saved reviewed-edl.json. Render it with the original recording.";
+  } catch (e) {status.textContent = e.message;}
+};
+</script></html>

@@ -1,0 +1,239 @@
+{
+  "selected": {
+    "protected": {
+      "setting": {
+        "left": [
+          0.01,
+          0.12
+        ],
+        "right": [
+          0.997,
+          1.15
+        ],
+        "threshold": -0.65,
+        "gap": 12,
+        "margin": [
+          2,
+          2
+        ],
+        "rescue": [
+          [
+            "weak",
+            -2.0,
+            19,
+            23
+          ],
+          [
+            "live",
+            0.85,
+            1,
+            4
+          ]
+        ],
+        "block": [
+          0.23,
+          20,
+          27
+        ]
+      },
+      "score": {
+        "contacts_lost_ticks": 0,
+        "service_lost_ticks": 0,
+        "action_lost_ticks": 0,
+        "padded_lost_ticks": 0,
+        "uncertain_lost_ticks": 59,
+        "all_complete": 44,
+        "kept_seconds": 27716.5,
+        "removed_seconds": 32089.2,
+        "paired_games": 29,
+        "mean_iou": 0.5658177472983111,
+        "worst_iou": 0.5072912063632347
+      },
+      "strength_index": 0
+    },
+    "close": {
+      "setting": {
+        "left": [
+          0.01,
+          0.12
+        ],
+        "right": [
+          0.997,
+          0.45
+        ],
+        "threshold": -0.65,
+        "gap": 12,
+        "margin": [
+          3,
+          5
+        ],
+        "rescue": [
+          [
+            "local",
+            -2.8,
+            18,
+            22
+          ],
+          [
+            "live",
+            0.4,
+            2,
+            4
+          ]
+        ],
+        "block": [
+          0.17,
+          25,
+          34
+        ]
+      },
+      "score": {
+        "contacts_lost_ticks": 0,
+        "service_lost_ticks": 0,
+        "action_lost_ticks": 12,
+        "padded_lost_ticks": 20,
+        "uncertain_lost_ticks": 65,
+        "all_complete": 41,
+        "kept_seconds": 26843.9,
+        "removed_seconds": 32961.8,
+        "paired_games": 29,
+        "mean_iou": 0.5875724962311542,
+        "worst_iou": 0.5222222222222223
+      },
+      "strength_index": 2
+    },
+    "compact": {
+      "setting": {
+        "left": [
+          0.05,
+          0.05
+        ],
+        "right": [
+          0.99,
+          0.35
+        ],
+        "threshold": -0.65,
+        "gap": 12,
+        "margin": [
+          2,
+          2
+        ],
+        "rescue": [
+          [
+            "local",
+            -2.45,
+            17,
+            19
+          ]
+        ],
+        "block": [
+          0.18,
+          23,
+          32
+        ],
+        "extend": [
+          "best",
+          -2.5,
+          14,
+          8
+        ]
+      },
+      "score": {
+        "contacts_lost_ticks": 0,
+        "service_lost_ticks": 5,
+        "action_lost_ticks": 77,
+        "padded_lost_ticks": 97,
+        "uncertain_lost_ticks": 67,
+        "all_complete": 38,
+        "kept_seconds": 23691.7,
+        "removed_seconds": 36114.0,
+        "paired_games": 29,
+        "mean_iou": 0.6505089619677231,
+        "worst_iou": 0.5880592312539382
+      },
+      "strength_index": 0
+    },
+    "style": {
+      "setting": {
+        "threshold": 0.9,
+        "median": true,
+        "gap": 12
+      },
+      "score": {
+        "contacts_lost_ticks": 18,
+        "service_lost_ticks": 1427,
+        "action_lost_ticks": 2911,
+        "padded_lost_ticks": 4188,
+        "uncertain_lost_ticks": 112,
+        "all_complete": 1,
+        "kept_seconds": 16938.1,
+        "removed_seconds": 42867.6,
+        "paired_games": 29,
+        "mean_iou": 0.8072223599626407,
+        "worst_iou": 0.7258064516129032
+      },
+      "strength_index": 0
+    }
+  },
+  "thresholds": {
+    "audio": 1.6,
+    "visual_plain": 0.2,
+    "joint_plain": 0.3,
+    "visual": -0.5,
+    "joint": 1.4,
+    "consensus": 0.8
+  },
+  "buffer": {
+    "left": [
+      0.01,
+      0.12
+    ],
+    "right": [
+      0.997,
+      1.15
+    ],
+    "threshold": -3.75,
+    "gap": 12,
+    "margin": [
+      7,
+      10
+    ],
+    "rescue": [
+      [
+        "weak",
+        -2.0,
+        19,
+        23
+      ],
+      [
+        "live",
+        0.85,
+        1,
+        4
+      ],
+      [
+        "weak",
+        -4.1,
+        24,
+        28
+      ],
+      [
+        "best",
+        -2.4,
+        5,
+        12
+      ],
+      [
+        "last",
+        -1.3,
+        6,
+        12
+      ]
+    ],
+    "block": [
+      0.11,
+      26,
+      35
+    ]
+  }
+}
