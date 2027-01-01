@@ -21,6 +21,7 @@ Start with **one uncut game, one court and a steady camera**. Clear court audio 
 | --- | --- |
 | Computer | A 64-bit system with a compatible PyTorch build. CPU mode is available. An NVIDIA GPU with CUDA is recommended for full matches. |
 | Python | Use Python 3.11 or 3.12 and a matching pair of PyTorch and torchvision packages. |
+| OpenCV | Install OpenCV 4.x using the command below. OpenCV 5.1 can pass the model check and then fail during ball tracking. |
 | Video tools | [FFmpeg and ffprobe](https://ffmpeg.org/download.html) on your PATH. FFmpeg needs libx264 and AAC encoding. |
 | Storage | Local writable space for the recording, Python environment, cache, temporary files and output. The output folder needs hard-link support. |
 
@@ -65,14 +66,15 @@ For an **NVIDIA GPU**, use the [PyTorch installation selector](https://pytorch.o
 python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
 
-Then run these commands for either setup.
+Then run these commands for either setup. **Include the OpenCV version constraint**, even if you are following the older instructions inside the ZIP.
 
 ```sh
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt "opencv-python>=4.8,<5"
+python -c "import cv2; print(cv2.__version__)"
 python condense.py --check
 ```
 
-Look for `Verified 159 package files.` and a line saying the models loaded on `cuda` or `cpu`. This checks the installation without processing a video.
+Look for an OpenCV version starting with `4.`, `Verified 159 package files.` and a line saying the models loaded on `cuda` or `cpu`. This checks the installation without processing a video.
 
 ### 4. Edit your first game
 

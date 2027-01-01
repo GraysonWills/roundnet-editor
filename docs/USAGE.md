@@ -68,6 +68,7 @@ The default analysis cache is `cache/` beside `condense.py`. The standalone rend
 | Symptom | What to check |
 | --- | --- |
 | Missing `ffmpeg` or `ffprobe` | Run both version commands in the same terminal as Python. Reopen the terminal after changing PATH. |
+| `too many values to unpack` in `cache_serve_ball.py` | Run `python -m pip install "opencv-python>=4.8,<5"` in the same environment. Retry with the same cache so the completed pose passes can be reused. |
 | Checksum mismatch | Re-extract the official archive into a clean folder or use a clean checkout. Keep the packaged files and line endings intact. |
 | Output name already used | Pick a fresh base name for all four files. If an EDL already exists, you can render it directly as shown above. |
 | Empty or broken browser preview | Choose the original file manually. Try a browser that supports its codec. Keep the exact source file for rendering. |
